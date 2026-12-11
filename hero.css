@@ -2,4 +2,9 @@
 .hphoto{margin:0;position:relative;border-radius:20px;overflow:hidden;border:4px solid #fff;box-shadow:0 12px 32px #00000055;transform:rotate(1.5deg)}
 .hphoto img{display:block;width:100%;height:auto;aspect-ratio:384/268;object-fit:cover}
 .hphoto figcaption{position:absolute;left:0;right:0;bottom:0;padding:26px 14px 10px;background:linear-gradient(transparent,#000a);color:#fff;font-weight:800;font-size:13px;letter-spacing:.5px}
+.logo img{height:44px;width:auto;display:block}
+.nav .navin{height:64px}
+.hero h1{font-size:clamp(32px,7vw,56px);letter-spacing:1px;text-transform:uppercase;line-height:1.1}
+.hero h1 em{display:inline-block;margin-top:6px}
+.sub{font-size:20px;font-weight:700;margin:4px 0 0}
 @media(max-width:760px){.heroin{grid-template-columns:1fr}.hphoto{transform:none}}
