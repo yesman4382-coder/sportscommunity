@@ -5,7 +5,7 @@
 <link rel="preload" as="image" href="hero.webp">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=5"><link rel="stylesheet" href="board.css?v=9"></head><body>
+<link rel="stylesheet" href="style.css?v=6"><link rel="stylesheet" href="board.css?v=9"></head><body>
 <header class="nav"><div class="wrap navin">
 <a class="logo" href="#top"><img src="logo.webp" alt="삼성 라이온즈 로고" width="117" height="88"></a>
 <nav><a href="#hot">인기글</a><a href="#boards">게시판</a><a href="#mvp">MVP</a><a href="#game">경기</a><a href="#cheer">응원</a></nav>
@@ -19,6 +19,7 @@
 <div class="cta"><a class="btn white" href="#hot">인기글 보기</a><button class="btn ghost" id="heroJoin">팬 가입하기</button></div>
 </div>
 <figure class="hphoto"><img src="hero.webp" alt="삼성 라이온즈 선수단이 마운드에서 WE ARE THE LIONS 응원 세리머니를 하는 모습" width="384" height="268" fetchpriority="high"><figcaption>푸른 피의 함성</figcaption></figure>
+<script>try{var h=JSON.parse(localStorage.heroCache||"null"),f=document.querySelector(".hphoto");if(h&&h.url){var i=f.querySelector("img"),c=f.querySelector("figcaption");i.src=h.url;if(h.w&&h.h){i.width=h.w;i.height=h.h}c.textContent=h.caption||"";c.hidden=!h.caption}}catch(e){}</script>
 </div></section>
 
 <main class="wrap" id="home">
@@ -58,4 +59,4 @@
 <button class="link" id="toggle">계정이 없으신가요? 회원가입</button><p id="msg"></p></div></div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="config.js?v=4"></script><script src="app.js?v=7"></script><script src="fan.js?v=8"></script><script src="board.js?v=10"></script></body></html>
+<script src="config.js?v=4"></script><script src="app.js?v=7"></script><script src="hero.js?v=1"></script><script src="fan.js?v=8"></script><script src="board.js?v=10"></script></body></html>
