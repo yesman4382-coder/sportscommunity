@@ -115,8 +115,9 @@ function renderWrite(key,box){
 }
 async function loadHot(){
   const el=$("posts");if(!el)return;
+  const tg=document.querySelector("#hot .tag");if(tg){tg.textContent="게시판 전체 보기";tg.href="#boards"}
   await loadFans();
-  const {data,error}=await retry(()=>sb.from("posts").select("id,board,title,nickname,author_id,views,created_at,comments(count)").eq("board","free").order("created_at",{ascending:false}).limit(4));
+  const {data,error}=await retry(()=>sb.from("posts").select("id,board,title,nickname,author_id,views,created_at,comments(count)").order("views",{ascending:false}).order("created_at",{ascending:false}).limit(4));
   if(error){el.innerHTML=`<div class="bp-empty" style="grid-column:1/-1">글을 불러오지 못했어요.</div>`;return}
   if(!data.length){el.innerHTML=`<div class="bp-empty" style="grid-column:1/-1">아직 올라온 글이 없어요. <a href="#/board/free/new" style="color:var(--b);font-weight:700">첫 글 쓰기</a></div>`;return}
   el.innerHTML=data.map(p=>`<a class="post" href="#/board/${p.board}/${p.id}"><div class="cat">${bname(p.board)}</div><h4>${esc(p.title)}</h4><div class="meta"><span>${nm(p.author_id,p.nickname)}</span><span>조회 ${p.views}</span><span>댓글 ${(p.comments&&p.comments[0]&&p.comments[0].count)||0}</span></div></a>`).join("");
