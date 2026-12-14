@@ -5,10 +5,10 @@
 <link rel="preload" as="image" href="hero.webp">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=5"><link rel="stylesheet" href="board.css?v=7"></head><body>
+<link rel="stylesheet" href="style.css?v=5"><link rel="stylesheet" href="board.css?v=8"></head><body>
 <header class="nav"><div class="wrap navin">
 <a class="logo" href="#top"><img src="logo.webp" alt="삼성 라이온즈 로고" width="117" height="88"></a>
-<nav><a href="#hot">인기글</a><a href="#boards">게시판</a><a href="#game">경기</a><a href="#cheer">응원</a></nav>
+<nav><a href="#hot">인기글</a><a href="#boards">게시판</a><a href="#mvp">MVP</a><a href="#game">경기</a><a href="#cheer">응원</a></nav>
 <div id="navUser"><button class="btn sm" id="openLogin">로그인 / 가입</button></div></div></header>
 
 <section class="hero" id="top"><div class="wrap heroin"><div class="htxt">
@@ -37,6 +37,11 @@
 <a class="bd" href="#/board/goods"><i>05</i><b>굿즈 장터</b><span>유니폼·굿즈</span></a>
 <a class="bd" href="#/board/record"><i>06</i><b>기록실</b><span>순위·기록 분석</span></a></div></section>
 
+<section id="mvp"><div class="sec"><div><span class="kicker">FAN VOTE</span><h2>팬이 뽑은 MVP</h2></div></div>
+<div class="mvp-grid"><div id="mvpBox" class="mvp-box"><div class="cm-none">불러오는 중…</div></div>
+<aside class="fan-box"><div id="fanMe" class="fan-me"></div><div class="fan-h">팬 랭킹 TOP 5</div><div id="fanRank"></div>
+<p class="fan-note">등급 포인트: 글 10P · 댓글 3P · 투표 2P<br>신인 팬 → 응원단원(30P) → 블루 서포터(100P) → 라이온 마니아(300P) → 레전드(700P)</p></aside></div></section>
+
 <section id="cheer" class="cheer"><div><span class="kicker lt">CHEER</span><h2>오늘의 응원 한마디</h2><p>버튼을 눌러 함께 응원해요</p></div><button class="btn big" id="cheerBtn">응원하기 <span id="cheerN">0</span></button></section>
 </main>
 
@@ -53,4 +58,4 @@
 <button class="link" id="toggle">계정이 없으신가요? 회원가입</button><p id="msg"></p></div></div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="config.js?v=4"></script><script src="app.js?v=7"></script><script src="board.js?v=7"></script></body></html>
+<script src="config.js?v=4"></script><script src="app.js?v=7"></script><script src="fan.js?v=8"></script><script src="board.js?v=9"></script></body></html>

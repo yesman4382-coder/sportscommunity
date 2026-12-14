@@ -35,3 +35,22 @@ a.post{display:block;text-decoration:none;color:inherit}
 .cm-none,.cm-login{padding:26px 0;color:var(--mut);text-align:center;font-size:14px}
 #cmForm textarea{display:block;width:100%;margin-top:14px;padding:13px 14px;border:1px solid #cfd4e4;border-radius:4px;font:15px "Noto Sans KR",sans-serif;resize:vertical}
 #cmForm textarea:focus{outline:0;border-color:var(--b);box-shadow:0 0 0 3px #0000ff1f}
+
+.lv{font-style:normal;font-size:11px;font-weight:700;padding:2px 8px;border-radius:3px;margin-left:8px;background:#eef0f6;color:#4b5570;white-space:nowrap;vertical-align:middle}
+.lv1{background:#e3e8ff;color:#2433c9}.lv2{background:#cfd6ff;color:#0000c4}.lv3{background:var(--b);color:#fff}.lv4{background:var(--navy);color:#fff}
+.mvp-grid{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:28px;align-items:start}
+.mv-t{margin:0 0 4px;font-size:20px}.mv-s{margin:0 0 18px;color:var(--mut);font-size:13px}
+.mv{position:relative;display:flex;justify-content:space-between;align-items:center;width:100%;padding:16px 18px;margin-bottom:10px;border:1px solid var(--line);border-radius:4px;background:#fff;cursor:pointer;overflow:hidden;font:inherit;text-align:left;transition:.15s}
+.mv:hover{border-color:var(--b)}.mv.on{border-color:var(--b);box-shadow:0 0 0 1px var(--b)}
+.mv-fill{position:absolute;left:0;top:0;bottom:0;background:#e8ebff;z-index:0;transition:width .4s}
+.mv b,.mv-n{position:relative;z-index:1}.mv b{font-size:16px}.mv-n{font-size:13px;color:var(--mut)}.mv.on .mv-n{color:var(--b);font-weight:700}
+.fan-box{border:1px solid var(--line);border-radius:4px;padding:22px}
+.fan-me{padding-bottom:18px;margin-bottom:16px;border-bottom:1px solid var(--line)}
+.fm-l{font-size:26px;font-weight:900;margin:2px 0}.fm-p{font-size:13px;color:var(--mut);margin-bottom:10px}.fm-n,.fm-t{font-size:13px;color:var(--mut);margin:8px 0 0}.fm-t{margin-bottom:12px}
+.bar{height:6px;background:#e9ecf5;border-radius:3px;overflow:hidden}.bar div{height:100%;background:var(--b)}
+.fan-h{font-size:13px;font-weight:700;margin-bottom:6px}
+.fr{display:flex;align-items:center;gap:6px;padding:10px 0;border-bottom:1px solid var(--line);font-size:14px}
+.fr i{font-style:normal;font-weight:900;color:#b6bdd4;width:26px}.fr span{margin-left:auto;color:var(--mut);font-size:13px}
+.fan-note{font-size:12px;color:var(--mut);line-height:1.7;margin:14px 0 0}
+#navUser .lv{margin:0}
+@media(max-width:860px){.mvp-grid{grid-template-columns:1fr}}
