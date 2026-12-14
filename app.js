@@ -86,7 +86,7 @@ $("go").onclick=async()=>{
       // 이미 가입된 이메일은 identities가 비어 있음
       if(r.data.user&&r.data.user.identities&&r.data.user.identities.length===0)return msg("이미 가입된 이메일이에요. 로그인하거나 '비밀번호 찾기'를 이용해 주세요.");
       if(!r.data.session)return msg("가입 완료! 메일로 보낸 인증 링크를 누른 뒤 로그인해 주세요.",true);
-      msg("가입 완료! 환영해요 💙",true);
+      msg("가입 완료! 환영해요",true);
     }else{
       const r=await retry(()=>sb.auth.signInWithPassword({email,password}));
       if(r.error)return msg("로그인 실패: "+kr(r.error));
@@ -99,7 +99,7 @@ async function render(s){
     $("modal").classList.add("hidden");
     let nick=null;
     try{const {data}=await sb.from("profiles").select("nickname").eq("id",s.user.id).single();nick=data&&data.nickname}catch(e){}
-    nu.innerHTML=`<span>💙 ${nick||s.user.user_metadata?.nickname||s.user.email}님</span><button class="btn sm" id="out">로그아웃</button>`;
+    nu.innerHTML=`<span>${nick||s.user.user_metadata?.nickname||s.user.email}님</span><button class="btn sm" id="out">로그아웃</button>`;
     $("out").onclick=()=>sb.auth.signOut();
   }else{
     nu.innerHTML=`<button class="btn sm" id="openLogin">로그인 / 가입</button>`;
@@ -110,8 +110,8 @@ sb.auth.onAuthStateChange((ev,s)=>{
   if(ev==="PASSWORD_RECOVERY"){showModal("newpw");return}
   render(s);
 });
-const posts=[["직관 후기","오늘 라팍 분위기 미쳤습니다 🔥","푸른피팬",128,34],["선수 이야기","올 시즌 MVP는 누가 될까요?","대구토박이",96,58],["자유게시판","첫 직관 가는데 꿀팁 있나요?","뉴비라이온",75,41],["포토","오늘 노을 진 라팍 사진 공유해요","블루스카이",210,19]];
-$("posts").innerHTML=posts.map(p=>`<div class="post"><div class="cat">${p[0]}</div><h4>${p[1]}</h4><div class="meta"><span>✍️ ${p[2]}</span><span>👁 ${p[3]}</span><span>💬 ${p[4]}</span></div></div>`).join("");
+const posts=[["직관 후기","오늘 라팍 분위기 미쳤습니다","푸른피팬",128,34],["선수 이야기","올 시즌 MVP는 누가 될까요?","대구토박이",96,58],["자유게시판","첫 직관 가는데 꿀팁 있나요?","뉴비라이온",75,41],["포토","오늘 노을 진 라팍 사진 공유해요","블루스카이",210,19]];
+$("posts").innerHTML=posts.map(p=>`<div class="post"><div class="cat">${p[0]}</div><h4>${p[1]}</h4><div class="meta"><span>${p[2]}</span><span>조회 ${p[3]}</span><span>댓글 ${p[4]}</span></div></div>`).join("");
 let n=+localStorage.cheer||0;$("cheerN").textContent=n;
 $("cheerBtn").onclick=()=>{n++;localStorage.cheer=n;$("cheerN").textContent=n};
 if("serviceWorker"in navigator)navigator.serviceWorker.register("sw.js");
