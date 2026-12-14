@@ -7,6 +7,7 @@ sb.auth.getSession().then(({data})=>{sess=data.session;route()});
 sb.auth.onAuthStateChange((_e,s)=>{sess=s;if(/^#\/board/.test(location.hash))route()});
 const bname=k=>(BOARDS.find(b=>b[0]===k)||[])[1]||"";
 function setView(board){
+  if(!board)loadHot();
   ["top","home"].forEach(i=>$(i)&&$(i).classList.toggle("hidden",board));
   $("boardPage").classList.toggle("hidden",!board);
 }
@@ -39,7 +40,24 @@ async function renderPost(key,id,box){
   <div class="bp-meta"><span>${esc(p.nickname)}</span><span>${new Date(p.created_at).toLocaleString("ko-KR")}</span><span>조회 ${p.views+1}</span></div>
   <div class="bp-content">${esc(p.content)}</div>
   <div class="bp-actions"><a class="btn ghostd" href="#/board/${key}">목록</a>${mine?`<button class="btn danger" id="delPost">삭제</button>`:""}</div>`;
+  box.insertAdjacentHTML("beforeend",`<section class="cm"><h3>댓글 <span id="cmN">0</span></h3><div id="cmList"></div><div id="cmForm"></div></section>`);
+  loadComments(id);
   if(mine)$("delPost").onclick=async()=>{if(!confirm("이 글을 삭제할까요?"))return;const {error}=await sb.from("posts").delete().eq("id",id);if(error)return alert("삭제하지 못했어요: "+kr(error));location.hash="#/board/"+key};
+}
+async function loadComments(pid){
+  const list=$("cmList");if(!list)return;
+  const {data,error}=await retry(()=>sb.from("comments").select("id,content,nickname,author_id,created_at").eq("post_id",pid).order("created_at",{ascending:true}));
+  if(!$("cmList"))return;
+  if(error){list.innerHTML=`<div class="bp-empty">댓글을 불러오지 못했어요.</div>`;return}
+  $("cmN").textContent=data.length;
+  list.innerHTML=data.length?data.map(c=>`<div class="cm-i"><div class="cm-h"><b>${esc(c.nickname)}</b><span>${new Date(c.created_at).toLocaleString("ko-KR")}</span>${sess&&sess.user.id===c.author_id?`<button class="cm-d" data-id="${c.id}">삭제</button>`:""}</div><div class="cm-c">${esc(c.content)}</div></div>`).join(""):`<div class="cm-none">첫 댓글을 남겨 보세요.</div>`;
+  list.querySelectorAll(".cm-d").forEach(btn=>btn.onclick=async()=>{if(!confirm("댓글을 삭제할까요?"))return;const {error}=await sb.from("comments").delete().eq("id",btn.dataset.id);if(error)return alert("삭제하지 못했어요: "+kr(error));loadComments(pid)});
+  const f=$("cmForm");
+  if(!sess){f.innerHTML=`<div class="cm-login">댓글을 쓰려면 <button class="link" id="cmLogin" style="display:inline">로그인</button>이 필요해요.</div>`;$("cmLogin").onclick=()=>showModal("login");return}
+  f.innerHTML=`<textarea id="cmText" maxlength="1000" rows="3" placeholder="댓글을 입력하세요 (최대 1,000자)"></textarea><p id="cmMsg" class="wmsg"></p><div class="bp-actions" style="margin-top:8px"><button class="btn" id="cmGo">댓글 등록</button></div>`;
+  $("cmGo").onclick=async()=>{const content=$("cmText").value.trim();if(!content)return $("cmMsg").textContent="댓글 내용을 입력하세요";$("cmGo").disabled=true;
+    const {error}=await retry(()=>sb.from("comments").insert({post_id:pid,content}));$("cmGo").disabled=false;
+    if(error)return $("cmMsg").textContent="등록하지 못했어요: "+kr(error);loadComments(pid)};
 }
 function renderWrite(key,box){
   if(!sess){box.innerHTML=`<span class="kicker">${bname(key)}</span><h2>글쓰기</h2><div class="bp-empty">글을 쓰려면 로그인이 필요해요.</div><button class="btn" id="needLogin">로그인 / 가입</button>`;$("needLogin").onclick=()=>showModal("login");return}
@@ -59,6 +77,13 @@ function renderWrite(key,box){
     if(error)return w.textContent="등록하지 못했어요: "+kr(error);
     location.hash="#/board/"+board;
   };
+}
+async function loadHot(){
+  const el=$("posts");if(!el)return;
+  const {data,error}=await retry(()=>sb.from("posts").select("id,board,title,nickname,views,created_at,comments(count)").eq("board","free").order("created_at",{ascending:false}).limit(4));
+  if(error){el.innerHTML=`<div class="bp-empty" style="grid-column:1/-1">글을 불러오지 못했어요.</div>`;return}
+  if(!data.length){el.innerHTML=`<div class="bp-empty" style="grid-column:1/-1">아직 올라온 글이 없어요. <a href="#/board/free/new" style="color:var(--b);font-weight:700">첫 글 쓰기</a></div>`;return}
+  el.innerHTML=data.map(p=>`<a class="post" href="#/board/${p.board}/${p.id}"><div class="cat">${bname(p.board)}</div><h4>${esc(p.title)}</h4><div class="meta"><span>${esc(p.nickname)}</span><span>조회 ${p.views}</span><span>댓글 ${(p.comments&&p.comments[0]&&p.comments[0].count)||0}</span></div></a>`).join("");
 }
 window.addEventListener("hashchange",route);
 route();

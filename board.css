@@ -24,3 +24,14 @@
 .bp-l input:focus,.bp-l select:focus,.bp-l textarea:focus{outline:0;border-color:var(--b);box-shadow:0 0 0 3px #0000ff1f}
 .wmsg{color:#c00;font-size:14px;min-height:20px;margin:12px 0 0}
 @media(max-width:860px){.bp{grid-template-columns:1fr;gap:24px;padding-top:28px}.bp-side{flex-direction:row;overflow-x:auto;border-top:0;border-bottom:1px solid var(--line)}.bp-side a{flex:0 0 auto;padding:12px 16px;border-bottom:0}.bp-side a span{display:none}.bp-table th:nth-child(3),.bp-table td:nth-child(3){display:none}.bp-table td.t{width:auto}}
+
+a.post{display:block;text-decoration:none;color:inherit}
+.tag{text-decoration:none}a.tag:hover{color:var(--b);border-color:var(--b)}
+.cm{margin-top:40px}.cm h3{font-size:18px;margin:0 0 8px;padding-bottom:12px;border-bottom:2px solid var(--navy)}
+.cm-i{padding:16px 4px;border-bottom:1px solid var(--line)}
+.cm-h{display:flex;gap:12px;align-items:center;font-size:13px;color:var(--mut)}.cm-h b{color:var(--t);font-size:14px}
+.cm-d{margin-left:auto;background:none;border:0;color:#c0182b;cursor:pointer;font-size:12px}
+.cm-c{white-space:pre-wrap;word-break:break-word;margin-top:6px;font-size:15px;line-height:1.7}
+.cm-none,.cm-login{padding:26px 0;color:var(--mut);text-align:center;font-size:14px}
+#cmForm textarea{display:block;width:100%;margin-top:14px;padding:13px 14px;border:1px solid #cfd4e4;border-radius:4px;font:15px "Noto Sans KR",sans-serif;resize:vertical}
+#cmForm textarea:focus{outline:0;border-color:var(--b);box-shadow:0 0 0 3px #0000ff1f}
