@@ -54,3 +54,14 @@ a.post{display:block;text-decoration:none;color:inherit}
 .fan-note{font-size:12px;color:var(--mut);line-height:1.7;margin:14px 0 0}
 #navUser .lv{margin:0}
 @media(max-width:860px){.mvp-grid{grid-template-columns:1fr}}
+
+.pic-tag{margin-left:8px;font-size:11px;font-weight:700;color:var(--b);border:1px solid #c9d0ff;border-radius:3px;padding:1px 6px;vertical-align:middle}
+.bp-imgs{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px;padding:0 0 28px;border-bottom:1px solid var(--line)}
+.bp-imgs img{display:block;width:100%;max-height:520px;object-fit:contain;background:#f3f5fa;border-radius:4px}
+.bp-content:has(+ .bp-imgs){border-bottom:0;min-height:0}
+.hint{font-weight:400;color:var(--mut)}
+.file-btn{display:inline-block;margin:8px 0 0 10px;padding:8px 16px;border:1px solid #cfd4e4;border-radius:4px;font-size:13px;font-weight:500;cursor:pointer;background:#fff}.file-btn:hover{border-color:var(--b);color:var(--b)}
+.prev{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px}
+.pv{position:relative;width:96px;height:96px;border:1px solid var(--line);border-radius:4px;overflow:hidden}
+.pv img{width:100%;height:100%;object-fit:cover;display:block}
+.pv button{position:absolute;top:3px;right:3px;width:22px;height:22px;border:0;border-radius:50%;background:#0a1330cc;color:#fff;cursor:pointer;line-height:1}

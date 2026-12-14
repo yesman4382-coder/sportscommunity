@@ -25,10 +25,10 @@ async function route(){
 async function renderList(key,box){
   box.innerHTML=`<div class="bp-head"><div><span class="kicker">BOARD</span><h2>${bname(key)}</h2></div><a class="btn" href="#/board/${key}/new">글쓰기</a></div><div class="bp-empty">불러오는 중…</div>`;
   await loadFans();
-  const {data,error}=await retry(()=>sb.from("posts").select("id,title,nickname,author_id,views,created_at").eq("board",key).order("created_at",{ascending:false}).limit(50));
+  const {data,error}=await retry(()=>sb.from("posts").select("id,title,nickname,author_id,views,created_at,images").eq("board",key).order("created_at",{ascending:false}).limit(50));
   const body=error?`<div class="bp-empty">글을 불러오지 못했어요. 잠시 후 다시 시도해 주세요.</div>`:
    !data.length?`<div class="bp-empty">아직 글이 없어요. 첫 글의 주인공이 되어 보세요.</div>`:
-   `<table class="bp-table"><thead><tr><th>제목</th><th>작성자</th><th>작성일</th><th>조회</th></tr></thead><tbody>${data.map(p=>`<tr onclick="location.hash='#/board/${key}/${p.id}'"><td class="t"><a href="#/board/${key}/${p.id}">${esc(p.title)}</a></td><td>${nm(p.author_id,p.nickname)}</td><td>${fmt(p.created_at)}</td><td>${p.views}</td></tr>`).join("")}</tbody></table>`;
+   `<table class="bp-table"><thead><tr><th>제목</th><th>작성자</th><th>작성일</th><th>조회</th></tr></thead><tbody>${data.map(p=>`<tr onclick="location.hash='#/board/${key}/${p.id}'"><td class="t"><a href="#/board/${key}/${p.id}">${esc(p.title)}</a>${p.images&&p.images.length?`<span class="pic-tag">사진 ${p.images.length}</span>`:""}</td><td>${nm(p.author_id,p.nickname)}</td><td>${fmt(p.created_at)}</td><td>${p.views}</td></tr>`).join("")}</tbody></table>`;
   if(location.hash.indexOf("/board/"+key)>-1)box.querySelector(".bp-empty,.bp-table")?.remove(),box.insertAdjacentHTML("beforeend",body);
 }
 async function renderPost(key,id,box){
@@ -40,11 +40,11 @@ async function renderPost(key,id,box){
   const mine=sess&&sess.user.id===p.author_id;
   box.innerHTML=`<span class="kicker">${bname(key)}</span><h2 class="bp-title">${esc(p.title)}</h2>
   <div class="bp-meta"><span>${nm(p.author_id,p.nickname)}</span><span>${new Date(p.created_at).toLocaleString("ko-KR")}</span><span>조회 ${p.views+1}</span></div>
-  <div class="bp-content">${esc(p.content)}</div>
+  <div class="bp-content">${esc(p.content)}</div>${(p.images||[]).length?`<div class="bp-imgs">${p.images.map(u=>`<a href="${esc(u)}" target="_blank" rel="noopener"><img src="${esc(u)}" alt="첨부 사진" loading="lazy"></a>`).join("")}</div>`:""}
   <div class="bp-actions"><a class="btn ghostd" href="#/board/${key}">목록</a>${mine?`<button class="btn danger" id="delPost">삭제</button>`:""}</div>`;
   box.insertAdjacentHTML("beforeend",`<section class="cm"><h3>댓글 <span id="cmN">0</span></h3><div id="cmList"></div><div id="cmForm"></div></section>`);
   loadComments(id);
-  if(mine)$("delPost").onclick=async()=>{if(!confirm("이 글을 삭제할까요?"))return;const {error}=await sb.from("posts").delete().eq("id",id);if(error)return alert("삭제하지 못했어요: "+kr(error));location.hash="#/board/"+key};
+  if(mine)$("delPost").onclick=async()=>{if(!confirm("이 글을 삭제할까요?"))return;const {error}=await sb.from("posts").delete().eq("id",id);if(!error&&(p.images||[]).length)sb.storage.from("post-images").remove(p.images.map(u=>decodeURIComponent(u.split("/post-images/")[1]||"")).filter(Boolean));if(error)return alert("삭제하지 못했어요: "+kr(error));location.hash="#/board/"+key};
 }
 async function loadComments(pid){
   const list=$("cmList");if(!list)return;
@@ -61,22 +61,55 @@ async function loadComments(pid){
     const {error}=await retry(()=>sb.from("comments").insert({post_id:pid,content}));$("cmGo").disabled=false;
     if(error)return $("cmMsg").textContent="등록하지 못했어요: "+kr(error);loadComments(pid)};
 }
+// 사진을 최대 1600px, JPEG 85%로 줄여서 올려요 (GIF는 원본 유지, 5MB 이하만)
+async function shrink(file){
+  if(file.type==="image/gif"){if(file.size>5*1024*1024)throw new Error("GIF는 5MB 이하만 올릴 수 있어요");return {blob:file,ext:"gif",type:"image/gif"}}
+  const bmp=await createImageBitmap(file);
+  const s=Math.min(1,1600/Math.max(bmp.width,bmp.height));
+  const c=document.createElement("canvas");c.width=Math.round(bmp.width*s);c.height=Math.round(bmp.height*s);
+  const g=c.getContext("2d");g.fillStyle="#fff";g.fillRect(0,0,c.width,c.height);g.drawImage(bmp,0,0,c.width,c.height);
+  const blob=await new Promise(r=>c.toBlob(r,"image/jpeg",.85));
+  if(!blob)throw new Error("사진을 처리하지 못했어요");
+  return {blob,ext:"jpg",type:"image/jpeg"};
+}
 function renderWrite(key,box){
   if(!sess){box.innerHTML=`<span class="kicker">${bname(key)}</span><h2>글쓰기</h2><div class="bp-empty">글을 쓰려면 로그인이 필요해요.</div><button class="btn" id="needLogin">로그인 / 가입</button>`;$("needLogin").onclick=()=>showModal("login");return}
   box.innerHTML=`<span class="kicker">${bname(key)}</span><h2>글쓰기</h2>
   <label class="bp-l">게시판<select id="wBoard">${BOARDS.map(b=>`<option value="${b[0]}"${b[0]===key?" selected":""}>${b[1]}</option>`).join("")}</select></label>
   <label class="bp-l">제목<input id="wTitle" maxlength="100" placeholder="제목을 입력하세요"></label>
   <label class="bp-l">내용<textarea id="wBody" maxlength="5000" rows="12" placeholder="내용을 입력하세요 (최대 5,000자)"></textarea></label>
+  <div class="bp-l">사진 첨부 <small class="hint">(최대 4장, 장당 자동 압축)</small><label class="file-btn"><input type="file" id="wFiles" accept="image/jpeg,image/png,image/webp,image/gif" multiple hidden>사진 선택</label><div id="wPrev" class="prev"></div></div>
   <p id="wMsg" class="wmsg"></p>
   <div class="bp-actions"><a class="btn ghostd" href="#/board/${key}">취소</a><button class="btn" id="wGo">등록</button></div>`;
+  let files=[];
+  const drawPrev=()=>{$("wPrev").innerHTML=files.map((f,i)=>`<div class="pv"><img src="${f.url}" alt=""><button type="button" data-i="${i}" aria-label="삭제">×</button></div>`).join("");$("wPrev").querySelectorAll("button").forEach(x=>x.onclick=()=>{URL.revokeObjectURL(files[+x.dataset.i].url);files.splice(+x.dataset.i,1);drawPrev()})};
+  $("wFiles").onchange=e=>{const w=$("wMsg");w.textContent="";
+    for(const f of e.target.files){if(files.length>=4){w.textContent="사진은 최대 4장까지 첨부할 수 있어요";break}
+      if(!/^image\/(jpeg|png|webp|gif)$/.test(f.type)){w.textContent="jpg, png, webp, gif 사진만 올릴 수 있어요";continue}
+      if(f.size>20*1024*1024){w.textContent="사진 한 장은 20MB 이하여야 해요";continue}
+      files.push({file:f,url:URL.createObjectURL(f)})}
+    e.target.value="";drawPrev()};
   $("wGo").onclick=async()=>{
     const title=$("wTitle").value.trim(),content=$("wBody").value.trim(),board=$("wBoard").value,w=$("wMsg");
     if(!title)return w.textContent="제목을 입력하세요";
     if(!content)return w.textContent="내용을 입력하세요";
     w.textContent="";$("wGo").disabled=true;
-    const {error}=await retry(()=>sb.from("posts").insert({board,title,content}));
+    const urls=[],paths=[];
+    try{
+      for(let i=0;i<files.length;i++){
+        w.textContent=`사진 올리는 중… (${i+1}/${files.length})`;
+        const {blob,ext,type}=await shrink(files[i].file);
+        const path=`${sess.user.id}/${Date.now()}-${i}.${ext}`;
+        const up=await sb.storage.from("post-images").upload(path,blob,{contentType:type,cacheControl:"31536000"});
+        if(up.error)throw up.error;
+        paths.push(path);urls.push(sb.storage.from("post-images").getPublicUrl(path).data.publicUrl);
+      }
+    }catch(e){$("wGo").disabled=false;if(paths.length)sb.storage.from("post-images").remove(paths);return w.textContent="사진을 올리지 못했어요: "+kr(e)}
+    w.textContent="";
+    const {error}=await retry(()=>sb.from("posts").insert({board,title,content,images:urls}));
     $("wGo").disabled=false;
-    if(error)return w.textContent="등록하지 못했어요: "+kr(error);
+    if(error){if(paths.length)sb.storage.from("post-images").remove(paths);return w.textContent="등록하지 못했어요: "+kr(error)}
+    files.forEach(f=>URL.revokeObjectURL(f.url));
     location.hash="#/board/"+board;
   };
 }
