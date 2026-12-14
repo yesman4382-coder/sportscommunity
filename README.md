@@ -3,3 +3,4 @@
 - DB: Supabase 프로젝트 `sports community`
 - 배포: GitHub Pages (main / root)
 - 문제 해결 기록: docs/TROUBLESHOOTING.md
+- Android APK 빌드: docs/APK_BUILD.md (Bubblewrap TWA, 웹 주소를 감싸는 방식)

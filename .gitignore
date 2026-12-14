@@ -1,0 +1,15 @@
+# 서명 키 (절대 커밋 금지)
+*.keystore
+*.jks
+*.p12
+
+# Android/Bubblewrap 빌드 결과물
+*.apk
+*.aab
+android/
+twa-manifest.json
+node_modules/
+
+# 로컬 환경 파일
+.env
+.env.*
