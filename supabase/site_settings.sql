@@ -30,6 +30,11 @@ create policy "누구나 조회" on public.site_settings for select using (true)
 create policy "관리자 추가" on public.site_settings for insert with check (public.is_admin());
 create policy "관리자 수정" on public.site_settings for update using (public.is_admin()) with check (public.is_admin());
 
+-- 테이블 접근 권한 (새 Supabase 프로젝트는 새 테이블에 자동으로 권한을 주지 않음)
+grant select on public.site_settings to anon, authenticated;
+grant insert, update on public.site_settings to authenticated;
+grant select on public.admins to authenticated;
+
 -- 3) 사진 저장소 (공개 읽기, 관리자만 업로드/삭제, 10MB 이하)
 insert into storage.buckets(id,name,public,file_size_limit,allowed_mime_types)
 values('site-images','site-images',true,10485760,array['image/webp','image/jpeg','image/png'])
