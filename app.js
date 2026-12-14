@@ -1,4 +1,6 @@
-const sb=supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY);
+// URL에 경로(/rest/v1/ 등)나 끝 슬래시가 섞여도 프로젝트 주소(origin)만 사용
+const SB_URL=new URL(String(SUPABASE_URL).trim()).origin;
+const sb=supabase.createClient(SB_URL,String(SUPABASE_ANON_KEY).trim());
 const $=i=>document.getElementById(i);
 // mode: login | signup | reset(비밀번호 찾기) | newpw(새 비밀번호 설정)
 let mode="login";
@@ -20,6 +22,7 @@ async function retry(fn,n=3){
 }
 function kr(e){
   const m=(e&&e.message)||"";
+  if(/invalid path/i.test(m))return "접속 주소 설정이 오래된 화면이에요. Ctrl+Shift+R(강력 새로고침) 후 다시 시도해 주세요.";
   if(/fetch|network/i.test(m))return "서버에 연결하지 못했어요. 잠시 후(10~20초) 다시 시도해 주세요.";
   if(/already registered|already been registered/i.test(m))return "이미 가입된 이메일이에요. 로그인하거나 '비밀번호 찾기'를 이용해 주세요.";
   if(/invalid login/i.test(m))return "이메일 또는 비밀번호가 맞지 않아요.";
