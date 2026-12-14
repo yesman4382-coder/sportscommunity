@@ -34,7 +34,7 @@ async function renderPost(key,id,box){
   box.innerHTML=`<div class="bp-empty">불러오는 중…</div>`;
   const {data:p,error}=await retry(()=>sb.from("posts").select("*").eq("id",id).eq("board",key).maybeSingle());
   if(error||!p){box.innerHTML=`<div class="bp-empty">글을 찾을 수 없어요.</div><a class="btn" href="#/board/${key}">목록으로</a>`;return}
-  sb.rpc("inc_views",{pid:id});
+  sb.rpc("inc_views",{pid:id}).then(()=>{},()=>{});
   const mine=sess&&sess.user.id===p.author_id;
   box.innerHTML=`<span class="kicker">${bname(key)}</span><h2 class="bp-title">${esc(p.title)}</h2>
   <div class="bp-meta"><span>${esc(p.nickname)}</span><span>${new Date(p.created_at).toLocaleString("ko-KR")}</span><span>조회 ${p.views+1}</span></div>
